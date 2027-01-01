@@ -1,0 +1,26 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_axi_dashboard_user,axi.dashboard user,model_axi_dashboard,group_axi_user,1,1,1,1
+access_axi_dashboard_manager,axi.dashboard manager,model_axi_dashboard,group_axi_manager,1,1,1,1
+access_axi_item_user,axi.item user,model_axi_item,group_axi_user,1,1,1,1
+access_axi_item_manager,axi.item manager,model_axi_item,group_axi_manager,1,1,1,1
+access_axi_filter_user,axi.filter user,model_axi_filter,group_axi_user,1,1,1,1
+access_axi_filter_manager,axi.filter manager,model_axi_filter,group_axi_manager,1,1,1,1
+access_axi_drill_user,axi.item.drill user,model_axi_item_drill,group_axi_user,1,1,1,1
+access_axi_drill_manager,axi.item.drill manager,model_axi_item_drill,group_axi_manager,1,1,1,1
+access_axi_column_user,axi.item.column user,model_axi_item_column,group_axi_user,1,1,1,1
+access_axi_column_manager,axi.item.column manager,model_axi_item_column,group_axi_manager,1,1,1,1
+access_axi_todo_user,axi.todo user,model_axi_todo,group_axi_user,1,1,1,1
+access_axi_todo_manager,axi.todo manager,model_axi_todo,group_axi_manager,1,1,1,1
+access_axi_summary_user,axi.ai.summary user,model_axi_ai_summary,group_axi_user,1,1,1,1
+access_axi_summary_manager,axi.ai.summary manager,model_axi_ai_summary,group_axi_manager,1,1,1,1
+access_axi_state_user,axi.user.state user,model_axi_user_state,group_axi_user,1,1,1,1
+access_axi_state_manager,axi.user.state manager,model_axi_user_state,group_axi_manager,1,1,1,1
+access_axi_template_user,axi.template user,model_axi_template,group_axi_user,1,1,1,1
+access_axi_template_manager,axi.template manager,model_axi_template,group_axi_manager,1,1,1,1
+access_axi_build_user,axi.build.wizard user,model_axi_build_wizard,group_axi_user,1,1,1,1
+access_axi_template_wizard_user,axi.template.wizard user,model_axi_template_wizard,group_axi_user,1,1,1,1
+access_axi_import_user,axi.import.wizard user,model_axi_import_wizard,group_axi_user,1,1,1,1
+access_axi_copy_user,axi.copy.wizard user,model_axi_copy_wizard,group_axi_user,1,1,1,1
+access_axi_save_template_user,axi.save.template.wizard user,model_axi_save_template_wizard,group_axi_user,1,1,1,1
+access_axi_ir_model_fields_user,ir.model.fields dashboard user,base.model_ir_model_fields,group_axi_user,1,0,0,0
+access_axi_ir_model_user,ir.model dashboard user,base.model_ir_model,group_axi_user,1,0,0,0

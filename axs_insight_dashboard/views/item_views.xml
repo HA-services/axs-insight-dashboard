@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_axi_item_form" model="ir.ui.view">
+        <field name="name">axi.item.form</field>
+        <field name="model">axi.item</field>
+        <field name="arch" type="xml">
+            <form string="Dashboard Item">
+                <header>
+                    <button name="action_check_alert" type="object" string="Check Alert Now" class="btn-secondary" attrs="{'invisible': ['|', ('alert_active', '=', False), ('id', '=', False)]}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Revenue this month"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="type"/>
+                            <field name="dashboard_id" options="{'no_create': True}"/>
+                            <field name="source" attrs="{'invisible': [('type', 'not in', ['tile', 'kpi', 'line', 'area', 'bar', 'hbar', 'stacked', 'pie', 'doughnut', 'radar', 'funnel', 'list'])]}"/>
+                        </group>
+                        <group>
+                            <field name="width"/>
+                            <field name="height"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <widget name="axi_item_preview"/>
+                    <notebook>
+                        <page string="Data" name="data" attrs="{'invisible': [('type', 'in', ['todo', 'view', 'iframe', 'text'])]}">
+                            <group>
+                                <group string="Records" attrs="{'invisible': [('source', '!=', 'model')]}">
+                                    <field name="model_id" options="{'no_create': True}" attrs="{'required': ['&amp;', ('source', '=', 'model'), ('type', 'not in', ['todo', 'view', 'iframe', 'text'])]}"/>
+                                    <field name="model_name" invisible="1"/>
+                                    <field name="aggregate"/>
+                                    <field name="measure_field_id" options="{'no_create': True}" attrs="{'invisible': [('aggregate', '=', 'count')], 'required': ['&amp;', ('aggregate', '!=', 'count'), ('source', '=', 'model')]}"/>
+                                    <field name="domain" widget="domain" options="{'model': 'model_name', 'in_dialog': True}" attrs="{'invisible': [('model_name', '=', False)]}"/>
+                                </group>
+                                <group string="Period" attrs="{'invisible': [('source', 'not in', ['model', 'sql'])]}">
+                                    <field name="date_field_id" options="{'no_create': True}" attrs="{'invisible': [('source', '!=', 'model')]}"/>
+                                    <field name="period_mode"/>
+                                    <field name="own_period" attrs="{'invisible': [('period_mode', '!=', 'own')]}"/>
+                                </group>
+                                <group string="Grouping" attrs="{'invisible': [('type', 'in', ['tile', 'kpi'])]}">
+                                    <field name="group_field_id" options="{'no_create': True}" attrs="{'invisible': [('source', '!=', 'model')], 'required': ['&amp;', ('source', '=', 'model'), ('type', 'in', ['line', 'area', 'bar', 'hbar', 'stacked', 'pie', 'doughnut', 'radar', 'funnel'])]}"/>
+                                    <field name="group_interval" attrs="{'invisible': [('group_field_id', '=', False)]}"/>
+                                    <field name="subgroup_field_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('type', 'not in', ['line', 'area', 'bar', 'hbar', 'stacked', 'radar'])]}"/>
+                                    <field name="subgroup_interval" attrs="{'invisible': [('subgroup_field_id', '=', False)]}"/>
+                                    <field name="sort"/>
+                                    <field name="limit"/>
+                                    <field name="show_others" attrs="{'invisible': ['|', '|', ('source', '!=', 'model'), ('limit', '=', 0), ('subgroup_field_id', '!=', False)]}"/>
+                                </group>
+                                <group string="List" attrs="{'invisible': ['|', ('type', '!=', 'list'), ('group_field_id', '!=', False)]}">
+                                    <field name="order_field_id" options="{'no_create': True}" attrs="{'invisible': [('source', '!=', 'model')]}"/>
+                                    <field name="order_desc" attrs="{'invisible': [('order_field_id', '=', False)]}"/>
+                                    <field name="page_size"/>
+                                </group>
+                                <group string="Columns" attrs="{'invisible': [('source', '=', 'model')]}">
+                                    <field name="label_column"/>
+                                    <field name="value_columns"/>
+                                </group>
+                            </group>
+                            <field name="column_ids" context="{'default_item_id': id}" attrs="{'invisible': ['|', '|', ('source', '!=', 'model'), ('type', '!=', 'list'), ('group_field_id', '!=', False)]}">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="model_id" invisible="1"/>
+                                    <field name="field_id" options="{'no_create': True}"/>
+                                    <field name="label"/>
+                                </tree>
+                            </field>
+                            <group attrs="{'invisible': [('source', '!=', 'sql')]}">
+                                <field name="sql_query" widget="code" options="{'mode': 'sql'}" nolabel="1" colspan="2"
+                                       placeholder="SELECT date_trunc('month', date_order)::date AS month, SUM(amount_total) AS revenue FROM sale_order WHERE date_order &gt;= %%(date_start)s AND date_order &lt; %%(date_end)s GROUP BY 1 ORDER BY 1"/>
+                                <div colspan="2" class="text-muted">
+                                    A single read-only SELECT query. The first column holds the labels, the other numeric columns the values.
+                                    %%(date_start)s and %%(date_end)s follow the period of the dashboard. Write %%%% for a literal percent sign when you use them.
+                                    SQL queries are not filtered by record rules: only dashboard managers can write them.
+                                </div>
+                            </group>
+                            <group attrs="{'invisible': [('source', '!=', 'api')]}">
+                                <group>
+                                    <field name="api_url" placeholder="https://example.com/api/sales"/>
+                                    <field name="api_method"/>
+                                    <field name="api_path" placeholder="data.items"/>
+                                </group>
+                                <group>
+                                    <field name="api_headers" placeholder='{"Authorization": "Bearer ..."}'/>
+                                    <field name="api_body" attrs="{'invisible': [('api_method', '!=', 'post')]}"/>
+                                </group>
+                            </group>
+                            <group attrs="{'invisible': [('source', '!=', 'file')]}">
+                                <group>
+                                    <field name="file_data" filename="file_name"/>
+                                    <field name="file_name" invisible="1"/>
+                                    <field name="file_sheet"/>
+                                    <field name="file_header"/>
+                                </group>
+                                <group>
+                                    <field name="sync_date"/>
+                                    <field name="sync_rows"/>
+                                    <field name="sync_error" decoration-danger="1" attrs="{'invisible': [('sync_error', '=', False)]}"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Content" name="content" attrs="{'invisible': [('type', 'not in', ['view', 'iframe', 'text', 'todo'])]}">
+                            <group attrs="{'invisible': [('type', '!=', 'view')]}">
+                                <field name="view_action_id" options="{'no_create': True}" attrs="{'required': [('type', '=', 'view')]}"/>
+                                <field name="view_mode"/>
+                                <field name="view_domain"/>
+                                <field name="view_context"/>
+                            </group>
+                            <group attrs="{'invisible': [('type', '!=', 'iframe')]}">
+                                <field name="iframe_url" placeholder="https://..." attrs="{'required': [('type', '=', 'iframe')]}"/>
+                                <div colspan="2" class="text-muted">Some websites do not allow being shown inside other pages.</div>
+                            </group>
+                            <field name="text_body" attrs="{'invisible': [('type', '!=', 'text')]}"/>
+                            <group attrs="{'invisible': [('type', '!=', 'todo')]}">
+                                <field name="todo_layout"/>
+                            </group>
+                            <field name="todo_ids" context="{'default_item_id': id}" attrs="{'invisible': [('type', '!=', 'todo')]}">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="status"/>
+                                    <field name="deadline"/>
+                                    <field name="user_ids" widget="many2many_tags"/>
+                                    <field name="visibility"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Display" name="display">
+                            <group>
+                                <group string="Style">
+                                    <field name="tile_style" attrs="{'invisible': [('type', '!=', 'tile')]}"/>
+                                    <field name="kpi_style" attrs="{'invisible': [('type', '!=', 'kpi')]}"/>
+                                    <field name="icon" attrs="{'invisible': [('type', 'not in', ['tile', 'kpi'])]}"/>
+                                    <field name="icon_image" widget="image" class="oe_avatar" options="{'size': [48, 48]}" attrs="{'invisible': [('type', 'not in', ['tile', 'kpi'])]}"/>
+                                    <field name="color" widget="color"/>
+                                    <field name="show_values" attrs="{'invisible': [('type', 'not in', ['line', 'area', 'bar', 'hbar', 'stacked', 'pie', 'doughnut', 'radar', 'funnel'])]}"/>
+                                    <field name="show_legend" attrs="{'invisible': [('type', 'not in', ['line', 'area', 'bar', 'hbar', 'stacked', 'pie', 'doughnut', 'radar', 'funnel'])]}"/>
+                                    <field name="smooth" attrs="{'invisible': [('type', 'not in', ['line', 'area'])]}"/>
+                                    <field name="cumulative" attrs="{'invisible': [('type', 'not in', ['line', 'area'])]}"/>
+                                </group>
+                                <group string="Numbers" attrs="{'invisible': [('type', 'in', ['todo', 'view', 'iframe', 'text'])]}">
+                                    <field name="unit"/>
+                                    <field name="currency_id" options="{'no_create': True}" attrs="{'invisible': [('unit', '!=', 'monetary')]}"/>
+                                    <field name="prefix"/>
+                                    <field name="suffix"/>
+                                    <field name="multiplier"/>
+                                    <field name="decimals"/>
+                                    <field name="number_format"/>
+                                </group>
+                                <group string="Comparison" attrs="{'invisible': [('type', 'not in', ['tile', 'kpi'])]}">
+                                    <field name="compare"/>
+                                    <field name="compare_display" attrs="{'invisible': [('compare', '=', 'none')]}"/>
+                                    <field name="target_text" attrs="{'required': [('type', '=', 'kpi')]}"/>
+                                    <field name="lower_is_better"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Drill-Down and Click" name="click" attrs="{'invisible': ['|', ('type', 'in', ['todo', 'view', 'iframe', 'text']), ('source', '!=', 'model')]}">
+                            <group>
+                                <field name="click_action"/>
+                                <field name="click_action_id" options="{'no_create': True}" attrs="{'invisible': [('click_action', '!=', 'action')]}"/>
+                            </group>
+                            <div class="text-muted mb-2" attrs="{'invisible': [('type', 'in', ['tile', 'kpi'])]}">
+                                Clicking a bar, slice or row shows the next level. After the last level, the records open.
+                            </div>
+                            <field name="drill_ids" context="{'default_item_id': id}" attrs="{'invisible': [('type', 'in', ['tile', 'kpi'])]}">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="model_id" invisible="1"/>
+                                    <field name="field_id" options="{'no_create': True}"/>
+                                    <field name="interval"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Goal Alert" name="alert" attrs="{'invisible': [('type', 'not in', ['tile', 'kpi'])]}">
+                            <group>
+                                <group>
+                                    <field name="alert_active"/>
+                                    <field name="alert_operator" attrs="{'invisible': [('alert_active', '=', False)]}"/>
+                                    <field name="alert_value_text" placeholder="Empty uses the target" attrs="{'invisible': [('alert_active', '=', False)]}"/>
+                                    <field name="alert_user_ids" widget="many2many_tags" options="{'no_create': True}" attrs="{'invisible': [('alert_active', '=', False)]}"/>
+                                </group>
+                                <group attrs="{'invisible': [('alert_active', '=', False)]}">
+                                    <field name="alert_state"/>
+                                    <field name="alert_date"/>
+                                    <field name="alert_last_value"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">Checked every 30 minutes with the default period and filters of the dashboard and the rights of its owner. One e-mail is sent until the value is back to normal.</div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_axi_item_list" model="ir.ui.view">
+        <field name="name">axi.item.list</field>
+        <field name="model">axi.item</field>
+        <field name="arch" type="xml">
+            <tree string="Items">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="source"/>
+                <field name="model_id"/>
+                <field name="width"/>
+                <field name="height"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_axi_todo_form" model="ir.ui.view">
+        <field name="name">axi.todo.form</field>
+        <field name="model">axi.todo</field>
+        <field name="arch" type="xml">
+            <form string="Task">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Task"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="status"/>
+                            <field name="deadline"/>
+                        </group>
+                        <group>
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="visibility"/>
+                            <field name="item_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

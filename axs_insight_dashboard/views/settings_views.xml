@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_axi" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.axi</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="Insight Dashboard" string="Insight Dashboard" data-key="axs_insight_dashboard">
+                    <h2>AI Assistant</h2>
+                    <div class="row mt16 o_settings_container" name="axi_ai">
+                        <div class="col-12 col-lg-6 o_setting_box" id="axi_ai_provider_setting">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">AI Provider</span>
+                                <div class="text-muted">Used to build dashboards from a description and to summarize dashboards. Nothing is sent to a provider until someone uses these features.</div>
+                                <div class="content-group mt-2">
+                                    <field name="axi_ai_provider"/>
+                                    <div attrs="{'invisible': [('axi_ai_provider', '=', False)]}">
+                                        <div class="row mt-1">
+                                            <label for="axi_ai_api_key" class="col-lg-4 o_light_label"/>
+                                            <field name="axi_ai_api_key" password="True" class="col-lg-8"/>
+                                        </div>
+                                        <div class="row mt-1">
+                                            <label for="axi_ai_model" class="col-lg-4 o_light_label"/>
+                                            <field name="axi_ai_model" class="col-lg-8" placeholder="Default model"/>
+                                        </div>
+                                        <div class="row mt-1">
+                                            <label for="axi_ai_base_url" class="col-lg-4 o_light_label"/>
+                                            <field name="axi_ai_base_url" class="col-lg-8"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="axi_ai_language_setting">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Summary Language</span>
+                                <div class="text-muted">Default language of AI summaries.</div>
+                                <div class="content-group mt-2">
+                                    <field name="axi_ai_language"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_axi_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'axs_insight_dashboard', 'bin_size': False}</field>
+    </record>
+</odoo>

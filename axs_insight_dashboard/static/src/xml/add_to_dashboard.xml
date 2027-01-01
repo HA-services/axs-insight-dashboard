@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="axs_insight_dashboard.AddToDashboard" owl="1">
+        <div class="o_axi_add_to_dashboard">
+            <button type="button" class="dropdown-item o_axi_add_to_dashboard_toggle" t-on-click="(ev) => this.toggle(ev)">
+                <i class="fa fa-bar-chart me-2"/>Add to Insight Dashboard
+            </button>
+            <div t-if="this.state.open" class="px-3 pb-2 pt-1" t-on-click.stop="() => this.noop()">
+                <t t-if="this.state.dashboards.length">
+                    <select class="form-select form-select-sm mb-2 o_axi_add_dashboard" t-on-change="(ev) => this.onDashboard(ev)">
+                        <t t-foreach="this.state.dashboards" t-as="d" t-key="d.id">
+                            <option t-att-value="d.id" t-out="d.name"/>
+                        </t>
+                    </select>
+                    <input type="text" class="o_input mb-2 o_axi_add_name" t-att-value="this.initialName" t-on-input="(ev) => this.onName(ev)" t-on-keydown="(ev) => this.onKey(ev)"/>
+                    <button type="button" class="btn btn-primary btn-sm o_axi_add_confirm" t-on-click="() => this.add()">Add</button>
+                </t>
+                <div t-else="" class="text-muted small">You cannot change any dashboard yet.</div>
+            </div>
+        </div>
+    </t>
+</templates>

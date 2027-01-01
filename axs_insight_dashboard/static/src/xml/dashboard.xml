@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="axs_insight_dashboard.ViewItem" owl="1">
+        <div class="o_axi_view h-100">
+            <View t-props="this.viewProps"/>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.Dashboard" owl="1">
+        <div class="o_axi_dashboard o_action" t-att-id="this.uid + '_root'"
+             t-attf-class="o_axi_theme_{{ this.state.dashboard ? this.state.dashboard.theme : 'light' }} {{ this.state.edit ? 'o_axi_editing' : '' }}"
+             t-att-style="this.rootStyle">
+            <div class="o_axi_header">
+                <div class="o_axi_header_left">
+                    <t t-if="this.state.dashboards.length">
+                        <select class="form-select o_axi_switcher" t-on-change="(ev) => this.switchDashboard(ev)" title="Dashboard">
+                            <t t-foreach="this.state.dashboards" t-as="d" t-key="d.id">
+                                <option t-att-value="d.id" t-att-selected="this.state.dashboard and d.id === this.state.dashboard.id"><t t-if="d.favorite">&#9733; </t><t t-out="d.name"/></option>
+                            </t>
+                        </select>
+                        <button t-if="this.state.dashboard" class="btn btn-link o_axi_star" t-on-click="() => this.toggleFavorite()"
+                                t-att-title="this.state.dashboard.is_favorite ? 'Remove from favorites' : 'Add to favorites'">
+                            <i t-if="this.state.dashboard.is_favorite" class="fa fa-star"/><i t-else="" class="fa fa-star-o"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="o_axi_header_right" t-if="this.state.dashboard">
+                    <!-- period -->
+                    <div class="o_axi_menu">
+                        <button class="btn btn-light o_axi_toggle o_axi_period_toggle" t-on-click="() => this.toggle('period')">
+                            <i class="fa fa-calendar me-1"/><t t-out="this.periodLabel"/> <i class="fa fa-caret-down ms-1"/>
+                        </button>
+                        <div t-if="this.state.open === 'period'" class="o_axi_popover o_axi_period_menu">
+                            <div class="o_axi_preset_row">
+                                <button class="btn btn-sm" t-att-class="this.state.filters.period.preset === 'all' ? 'btn-primary' : 'btn-light'" t-on-click="() => this.setPreset('all')">All Time</button>
+                                <button class="btn btn-sm" t-att-class="this.state.filters.period.preset === 'custom' ? 'btn-primary' : 'btn-light'" t-on-click="() => this.customMode()">Custom Range</button>
+                            </div>
+                            <div t-if="this.state.filters.period.preset === 'custom'" class="o_axi_custom_range">
+                                <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.period.start or ''" t-on-change="(ev) => this.setCustom(ev, 'start')" aria-label="From"/>
+                                <span>to</span>
+                                <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.period.end or ''" t-on-change="(ev) => this.setCustom(ev, 'end')" aria-label="To"/>
+                            </div>
+                            <div class="o_axi_preset_groups">
+                                <t t-foreach="this.presetGroups" t-as="group" t-key="group.label">
+                                    <div class="o_axi_preset_group">
+                                        <div class="o_axi_preset_title" t-out="group.label"/>
+                                        <t t-foreach="group.items" t-as="preset" t-key="preset.key">
+                                            <button class="o_axi_preset" t-att-class="{ 'active': this.state.filters.period.preset === preset.key }" t-on-click="() => this.setPreset(preset.key)" t-out="preset.label"/>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- header filters -->
+                    <t t-foreach="this.state.dashboard.filters" t-as="flt" t-key="flt.id">
+                        <div class="o_axi_menu">
+                            <button class="btn o_axi_toggle o_axi_filter_toggle" t-att-class="this.filterValues(flt).length ? 'btn-primary' : 'btn-light'" t-on-click="() => this.toggle('filter_' + flt.id)">
+                                <i class="fa fa-filter me-1"/><t t-out="this.filterLabel(flt)"/>
+                            </button>
+                            <div t-if="this.state.open === 'filter_' + flt.id" class="o_axi_popover o_axi_filter_menu">
+                                <input t-if="flt.remote" type="text" class="form-control form-control-sm mb-2" placeholder="Search..." t-on-input="(ev) => this.searchFilter(flt, ev)"/>
+                                <div class="o_axi_options">
+                                    <t t-foreach="this.state.remote[flt.id] or flt.options" t-as="option" t-key="option.id">
+                                        <label class="o_axi_option">
+                                            <input type="checkbox" t-att-checked="this.isChosen(flt, option)" t-on-change="() => this.chooseFilter(flt, option)"/>
+                                            <span t-out="option.name"/>
+                                        </label>
+                                    </t>
+                                    <div t-if="!(this.state.remote[flt.id] or flt.options).length" class="text-muted small p-1">No values</div>
+                                </div>
+                                <button t-if="this.filterValues(flt).length" class="btn btn-link btn-sm p-0 mt-1" t-on-click="() => this.clearFilter(flt)">Clear</button>
+                            </div>
+                        </div>
+                    </t>
+                    <button class="btn btn-light" t-on-click="() => this.refresh()" title="Refresh"><i class="fa fa-refresh" t-att-class="{ 'fa-spin': this.state.busy }"/></button>
+                    <button t-if="this.state.dashboard.can_edit" class="btn o_axi_edit_toggle" t-att-class="this.state.edit ? 'btn-primary' : 'btn-light'" t-on-click="() => this.toggleEdit()">
+                        <i class="fa fa-th-large me-1"/><t t-if="this.state.edit">Done</t><t t-else="">Edit Layout</t>
+                    </button>
+                    <div class="o_axi_menu" t-if="this.state.dashboard.can_edit">
+                        <button class="btn btn-primary o_axi_toggle o_axi_add_toggle" t-on-click="() => this.toggle('add')"><i class="fa fa-plus me-1"/>Add</button>
+                        <div t-if="this.state.open === 'add'" class="o_axi_popover o_axi_add_menu">
+                            <div class="o_axi_add_grid">
+                                <t t-foreach="this.typeChoices" t-as="choice" t-key="choice.key">
+                                    <button class="o_axi_add_type" t-att-data-type="choice.key" t-on-click="() => this.addItem(choice.key)" t-out="choice.label"/>
+                                </t>
+                            </div>
+                            <div class="o_axi_menu_sep"/>
+                            <button class="o_axi_menu_item" t-on-click="() => this.buildItems()"><i class="fa fa-magic me-2"/><t t-if="this.state.ai">Add Items with AI</t><t t-else="">Add Items Automatically</t></button>
+                        </div>
+                    </div>
+                    <div class="o_axi_menu">
+                        <button class="btn btn-light o_axi_toggle o_axi_more_toggle" t-on-click="() => this.toggle('more')" title="More"><i class="fa fa-ellipsis-v"/></button>
+                        <div t-if="this.state.open === 'more'" class="o_axi_popover o_axi_more_menu">
+                            <button t-if="this.state.ai" class="o_axi_menu_item o_axi_ai_summary" t-on-click="() => this.openSummary()"><i class="fa fa-lightbulb-o me-2"/>AI Summary</button>
+                            <button class="o_axi_menu_item o_axi_print" t-on-click="() => this.printDashboard()"><i class="fa fa-file-pdf-o me-2"/>Download PDF</button>
+                            <button class="o_axi_menu_item" t-on-click="() => this.fullscreen()"><i class="fa fa-arrows-alt me-2"/>Full Screen</button>
+                            <button t-if="this.state.dashboard.share_url" class="o_axi_menu_item o_axi_copy_link" t-on-click="() => this.copyLink()"><i class="fa fa-link me-2"/>Copy Public Link</button>
+                            <t t-if="this.state.dashboard.can_edit">
+                                <div class="o_axi_menu_sep"/>
+                                <button class="o_axi_menu_item o_axi_settings" t-on-click="() => this.editDashboard()"><i class="fa fa-cog me-2"/>Dashboard Settings</button>
+                                <button class="o_axi_menu_item o_axi_save_defaults" t-on-click="() => this.saveDefaults()"><i class="fa fa-thumb-tack me-2"/>Make Period and Filters the Default</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.runAction('action_export_json')"><i class="fa fa-download me-2"/>Export JSON</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.runAction('action_export_zip')"><i class="fa fa-file-archive-o me-2"/>Export with Files</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.runAction('action_copy')"><i class="fa fa-clone me-2"/>Duplicate Dashboard</button>
+                            </t>
+                            <t t-if="this.state.canCreate">
+                                <div class="o_axi_menu_sep"/>
+                                <button class="o_axi_menu_item" t-on-click="() => this.newDashboard()"><i class="fa fa-plus-square-o me-2"/>New Dashboard</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.openWizard('axs_insight_dashboard.action_axi_quick_build')"><i class="fa fa-magic me-2"/>Build a Dashboard</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.openWizard('axs_insight_dashboard.action_axi_template_wizard')"><i class="fa fa-th me-2"/>New from Template</button>
+                                <button class="o_axi_menu_item" t-on-click="() => this.openWizard('axs_insight_dashboard.action_axi_import_wizard')"><i class="fa fa-upload me-2"/>Import</button>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="this.state.error" class="alert alert-danger m-3" t-out="this.state.error"/>
+
+            <div class="o_axi_body">
+                <div t-if="this.state.loading" class="o_axi_loading"><i class="fa fa-circle-o-notch fa-spin fa-2x"/></div>
+                <div t-elif="!this.state.dashboard" class="o_axi_empty">
+                    <i class="fa fa-bar-chart fa-3x mb-3"/>
+                    <h3>No dashboard yet</h3>
+                    <p>Start from a template, let the assistant build one from your data, or create an empty dashboard.</p>
+                    <div t-if="this.state.canCreate" class="d-flex gap-2 justify-content-center flex-wrap">
+                        <button class="btn btn-primary" t-on-click="() => this.openWizard('axs_insight_dashboard.action_axi_template_wizard')">New from Template</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.openWizard('axs_insight_dashboard.action_axi_quick_build')">Build a Dashboard</button>
+                        <button class="btn btn-light" t-on-click="() => this.newDashboard()">Empty Dashboard</button>
+                    </div>
+                </div>
+                <div t-elif="!this.state.items.length" class="o_axi_empty">
+                    <i class="fa fa-th-large fa-3x mb-3"/>
+                    <h3><t t-out="this.state.dashboard.name"/> has no items</h3>
+                    <p t-if="this.state.dashboard.can_edit">Add tiles, charts and lists with the Add button.</p>
+                    <div t-if="this.state.dashboard.can_edit" class="d-flex gap-2 justify-content-center">
+                        <button class="btn btn-primary" t-on-click="() => this.addItem('tile')">Add a Tile</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.addItem('bar')">Add a Chart</button>
+                        <button class="btn btn-light" t-on-click="() => this.buildItems()">Add Items Automatically</button>
+                    </div>
+                </div>
+                <div class="o_axi_grid" t-att-id="this.uid" t-att-class="{ 'd-none': this.state.loading or !this.state.dashboard or !this.state.items.length }">
+                    <t t-foreach="this.state.items" t-as="item" t-key="item.id">
+                        <div class="o_axi_card" t-att-style="this.cardStyle(item)" t-att-data-item-id="item.id" t-att-data-type="item.type"
+                             t-attf-class="o_axi_type_{{ item.type }} {{ item.type === 'tile' ? 'o_axi_tile_' + item.tile_style : '' }} {{ this.state.overId === item.id ? 'o_axi_drop' : '' }} {{ this.state.dragId === item.id ? 'o_axi_dragging' : '' }}"
+                             t-att-draggable="this.state.edit ? 'true' : 'false'"
+                             t-on-dragstart="(ev) => this.onDragStart(ev, item)" t-on-dragover="(ev) => this.onDragOver(ev, item)"
+                             t-on-drop="(ev) => this.onDrop(ev, item)" t-on-dragend="() => this.onDragEnd()">
+                            <t t-if="item.type === 'tile' or item.type === 'kpi'">
+                                <t t-call="axs_insight_dashboard.ValueCard"/>
+                            </t>
+                            <t t-else="">
+                                <div class="o_axi_card_head">
+                                    <div class="o_axi_card_title">
+                                        <i t-if="this.state.edit" class="fa fa-arrows o_axi_grip me-2" title="Drag to move"/>
+                                        <span t-out="item.name"/>
+                                        <i t-if="item.description" class="fa fa-info-circle o_axi_help ms-1" t-att-title="item.description"/>
+                                    </div>
+                                    <t t-call="axs_insight_dashboard.CardMenu"/>
+                                </div>
+                                <div class="o_axi_card_body" t-att-data-axi-body="item.id">
+                                    <div t-if="this.state.itemBusy[item.id]" class="o_axi_item_busy"><i class="fa fa-circle-o-notch fa-spin"/></div>
+                                    <div t-if="item.error" class="o_axi_item_error"><i class="fa fa-exclamation-triangle me-1"/><t t-out="item.error"/></div>
+                                    <t t-elif="this.isChart(item)">
+                                        <div t-if="item.data.drill and item.data.drill.depth" class="o_axi_drill">
+                                            <button class="btn btn-link btn-sm p-0 o_axi_drill_back" t-on-click="() => this.drillBack(item, item.data.drill.depth - 1)"><i class="fa fa-arrow-left me-1"/>Back</button>
+                                            <span class="o_axi_crumb" t-on-click="() => this.drillBack(item, 0)">All</span>
+                                            <t t-foreach="item.data.drill.path" t-as="crumb" t-key="crumb_index">
+                                                <span class="o_axi_crumb_sep">/</span>
+                                                <span class="o_axi_crumb" t-on-click="() => this.drillBack(item, crumb_index + 1)" t-out="crumb"/>
+                                            </t>
+                                        </div>
+                                        <div class="o_axi_chart" t-att-class="{ 'o_axi_clickable': item.clickable }" t-on-click="(ev) => this.onChartClick(ev, item)" t-out="this.chartSvg(item)"/>
+                                    </t>
+                                    <t t-elif="item.type === 'list'">
+                                        <t t-call="axs_insight_dashboard.ListCard"/>
+                                    </t>
+                                    <t t-elif="item.type === 'todo'">
+                                        <t t-call="axs_insight_dashboard.TodoCard"/>
+                                    </t>
+                                    <t t-elif="item.type === 'view'">
+                                        <AxiViewItem item="item" t-key="item.id + '_' + (this.state.viewKeys[item.id] or 0)"/>
+                                    </t>
+                                    <t t-elif="item.type === 'iframe'">
+                                        <iframe class="o_axi_iframe" t-att-src="item.data.url" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" t-att-title="item.name"/>
+                                    </t>
+                                    <t t-elif="item.type === 'text'">
+                                        <div class="o_axi_text" t-out="this.textHtml(item)"/>
+                                    </t>
+                                </div>
+                            </t>
+                            <div t-if="this.state.edit" class="o_axi_resize" title="Drag to resize" t-on-pointerdown="(ev) => this.resizeStart(ev, item)"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <!-- dialogs -->
+            <div t-if="this.state.dialog" class="o_axi_modal_backdrop">
+                <div class="o_axi_modal" role="dialog">
+                    <t t-if="this.state.dialog.kind === 'discuss'">
+                        <h4>Share to Discuss</h4>
+                        <p class="text-muted">A picture of <b t-out="this.state.dialog.item.name"/> is posted to the channel.</p>
+                        <label class="form-label">Channel</label>
+                        <select class="form-select mb-2 o_axi_channel" t-on-change="(ev) => this.dialogInput(ev, 'channel')">
+                            <t t-foreach="this.state.dialog.channels" t-as="channel" t-key="channel.id">
+                                <option t-att-value="channel.id" t-att-selected="this.isChannel(channel)" t-out="channel.name"/>
+                            </t>
+                        </select>
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control mb-3 o_axi_note" rows="3" t-on-input="(ev) => this.dialogInput(ev, 'note')" t-att-value="this.state.dialog.note"/>
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button class="btn btn-secondary" t-on-click="() => this.closeDialog()">Cancel</button>
+                            <button class="btn btn-primary o_axi_post" t-att-disabled="this.state.dialog.busy" t-on-click="() => this.postToDiscuss()">Post</button>
+                        </div>
+                    </t>
+                    <t t-if="this.state.dialog.kind === 'summary'">
+                        <h4>AI Summary</h4>
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <select class="form-select w-auto o_axi_level" t-on-change="(ev) => this.dialogInput(ev, 'level')">
+                                <option value="brief" t-att-selected="this.state.dialog.level === 'brief'">Summary</option>
+                                <option value="detailed" t-att-selected="this.state.dialog.level === 'detailed'">Detailed report with recommendations</option>
+                            </select>
+                            <select class="form-select w-auto o_axi_language" t-on-change="(ev) => this.dialogInput(ev, 'language')">
+                                <t t-foreach="this.languages" t-as="lang" t-key="lang.key">
+                                    <option t-att-value="lang.key" t-att-selected="this.state.dialog.language === lang.key" t-out="lang.label"/>
+                                </t>
+                            </select>
+                            <button class="btn btn-primary o_axi_generate" t-att-disabled="this.state.dialog.busy" t-on-click="() => this.generateSummary()">
+                                <i t-if="this.state.dialog.busy" class="fa fa-circle-o-notch fa-spin me-1"/>Write
+                            </button>
+                        </div>
+                        <div t-if="this.state.dialog.html" class="o_axi_summary" t-out="this.state.dialog.html"/>
+                        <p t-else="" class="text-muted">The figures shown on the dashboard, with the current period and filters, are sent to the AI provider set up in the settings.</p>
+                        <div class="d-flex gap-2 justify-content-end mt-3">
+                            <a t-if="this.state.dialog.pdf" class="btn btn-secondary o_axi_summary_pdf" t-att-href="this.state.dialog.pdf" target="_blank"><i class="fa fa-file-pdf-o me-1"/>PDF</a>
+                            <button class="btn btn-light" t-on-click="() => this.closeDialog()">Close</button>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.CardMenu" owl="1">
+        <div class="o_axi_menu o_axi_card_menu" t-if="item">
+            <button class="btn btn-link o_axi_toggle o_axi_item_toggle" t-on-click.stop="() => this.toggle('item_' + item.id)" title="Options"><i class="fa fa-ellipsis-v"/></button>
+            <div t-if="this.state.open === 'item_' + item.id" class="o_axi_popover o_axi_item_menu">
+                <t t-if="this.state.dashboard.can_edit">
+                    <button class="o_axi_menu_item o_axi_edit_item" t-on-click="() => this.editItem(item)"><i class="fa fa-pencil me-2"/>Edit</button>
+                    <button class="o_axi_menu_item" t-on-click="() => this.duplicateItem(item)"><i class="fa fa-clone me-2"/>Duplicate</button>
+                    <button class="o_axi_menu_item" t-on-click="() => this.copyItem(item)"><i class="fa fa-share me-2"/>Copy or Move</button>
+                    <div class="o_axi_size_row">
+                        <span>Width</span>
+                        <t t-foreach="[3, 4, 6, 8, 12]" t-as="w" t-key="w">
+                            <button class="btn btn-sm" t-att-class="this.isSize(item, 'width', w) ? 'btn-primary' : 'btn-light'" t-on-click="() => this.setSize(item, 'width', w)" t-out="w === 12 ? 'Full' : w + '/12'"/>
+                        </t>
+                    </div>
+                    <div class="o_axi_size_row">
+                        <span>Height</span>
+                        <t t-foreach="[1, 2, 3, 4]" t-as="h" t-key="h">
+                            <button class="btn btn-sm" t-att-class="this.isSize(item, 'height', h) ? 'btn-primary' : 'btn-light'" t-on-click="() => this.setSize(item, 'height', h)" t-out="h"/>
+                        </t>
+                    </div>
+                    <div class="o_axi_size_row" t-if="this.state.edit">
+                        <span>Order</span>
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.moveItem(item, -1)" title="Earlier"><i class="fa fa-arrow-left"/></button>
+                        <button class="btn btn-sm btn-light" t-on-click="() => this.moveItem(item, 1)" title="Later"><i class="fa fa-arrow-right"/></button>
+                    </div>
+                    <div class="o_axi_menu_sep"/>
+                </t>
+                <button t-if="item.type !== 'todo' and item.type !== 'view' and item.type !== 'iframe' and item.type !== 'text'" class="o_axi_menu_item o_axi_export_xlsx" t-on-click="() => this.exportItem(item)"><i class="fa fa-file-excel-o me-2"/>Download Excel</button>
+                <button class="o_axi_menu_item o_axi_item_pdf" t-on-click="() => this.printItem(item)"><i class="fa fa-file-pdf-o me-2"/>Download PDF</button>
+                <button class="o_axi_menu_item o_axi_share_discuss" t-on-click="() => this.shareToDiscuss(item)"><i class="fa fa-comments me-2"/>Share to Discuss</button>
+                <t t-if="this.state.dashboard.can_edit">
+                    <div class="o_axi_menu_sep"/>
+                    <button class="o_axi_menu_item text-danger o_axi_delete_item" t-on-click="() => this.deleteItem(item)"><i class="fa fa-trash me-2"/>Delete</button>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.ValueCard" owl="1">
+        <div class="o_axi_value_card" t-att-class="{ 'o_axi_clickable': item.clickable and !this.state.edit }" t-on-click="(ev) => ev.target.closest('.o_axi_card_menu') || this.state.edit || this.openRecords(item)">
+            <div class="o_axi_value_head">
+                <div class="o_axi_value_icon" t-if="item.type === 'tile' or item.kpi_style === 'bar' or item.kpi_style === 'number' or item.kpi_style === 'bullet'">
+                    <img t-if="item.icon_image" t-att-src="item.icon_image" alt=""/>
+                    <i t-else="" t-attf-class="fa {{ this.iconClass(item) }}"/>
+                </div>
+                <div class="o_axi_value_title">
+                    <i t-if="this.state.edit" class="fa fa-arrows o_axi_grip me-1" title="Drag to move"/>
+                    <span t-out="item.name"/>
+                    <i t-if="item.description" class="fa fa-info-circle o_axi_help ms-1" t-att-title="item.description"/>
+                </div>
+                <t t-call="axs_insight_dashboard.CardMenu"/>
+            </div>
+            <div t-if="item.error" class="o_axi_item_error"><i class="fa fa-exclamation-triangle me-1"/><t t-out="item.error"/></div>
+            <t t-else="">
+                <t t-set="kpiSvg" t-value="item.type === 'kpi' ? this.kpiSvg(item) : false"/>
+                <div t-if="kpiSvg" class="o_axi_kpi_visual" t-out="kpiSvg"/>
+                <div class="o_axi_value" t-att-title="this.format(item, item.data.value)" t-out="this.format(item, item.data.value, this.isNarrow(item))"/>
+                <t t-set="cmp" t-value="this.compareInfo(item)"/>
+                <div t-if="cmp" class="o_axi_compare" t-att-class="cmp.cls" t-att-title="'Previous: ' + cmp.previous">
+                    <i t-if="cmp.direction === 'up'" class="fa fa-arrow-up me-1"/>
+                    <i t-if="cmp.direction === 'down'" class="fa fa-arrow-down me-1"/>
+                    <t t-out="cmp.text"/> <span class="o_axi_muted">vs previous</span>
+                </div>
+                <t t-set="prog" t-value="item.type === 'kpi' ? this.progress(item) : false"/>
+                <div t-if="prog and (item.kpi_style === 'bar' or item.kpi_style === 'bullet')" class="o_axi_progress" t-att-class="{ 'o_axi_bullet': item.kpi_style === 'bullet' }">
+                    <div class="o_axi_progress_bar" t-att-style="'width: ' + prog.width + '%;' + (item.color ? ' background: ' + item.color + ';' : '')"/>
+                    <div t-if="item.kpi_style === 'bullet'" class="o_axi_bullet_mark"/>
+                </div>
+                <div t-if="prog" class="o_axi_target"><t t-out="prog.pct"/>% of <t t-out="prog.target"/></div>
+            </t>
+            <div t-if="this.state.itemBusy[item.id]" class="o_axi_item_busy"><i class="fa fa-circle-o-notch fa-spin"/></div>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.ListCard" owl="1">
+        <div class="o_axi_list">
+            <div t-if="item.data.drill and item.data.drill.depth" class="o_axi_drill">
+                <button class="btn btn-link btn-sm p-0 o_axi_drill_back" t-on-click="() => this.drillBack(item, item.data.drill.depth - 1)"><i class="fa fa-arrow-left me-1"/>Back</button>
+                <t t-foreach="item.data.drill.path" t-as="crumb" t-key="crumb_index">
+                    <span class="o_axi_crumb_sep">/</span><span class="o_axi_crumb" t-out="crumb"/>
+                </t>
+            </div>
+            <div class="o_axi_table_wrap">
+                <table class="table table-sm o_axi_table">
+                    <thead>
+                        <tr>
+                            <t t-foreach="item.data.columns or []" t-as="col" t-key="col_index">
+                                <th t-att-class="{ 'text-end': col.number }" t-out="col.label"/>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="item.data.rows or []" t-as="row" t-key="row_index">
+                            <tr t-att-class="{ 'o_axi_clickable': row.id or row.domain }" t-on-click="() => this.onRowClick(item, row)">
+                                <t t-foreach="row.cells" t-as="cell" t-key="cell_index">
+                                    <td t-att-class="{ 'text-end': cell.number }" t-out="this.cellText(item, cell)"/>
+                                </t>
+                            </tr>
+                        </t>
+                        <tr t-if="!(item.data.rows or []).length">
+                            <td class="text-muted text-center" t-att-colspan="(item.data.columns or []).length or 1">No records for this period</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <t t-set="pager" t-value="this.pageInfo(item)"/>
+            <div t-if="pager" class="o_axi_pager">
+                <span t-out="pager.text"/>
+                <button class="btn btn-link btn-sm o_axi_prev" t-att-disabled="!pager.prev" t-on-click="() => this.setPage(item, -1)"><i class="fa fa-chevron-left"/></button>
+                <button class="btn btn-link btn-sm o_axi_next" t-att-disabled="!pager.next" t-on-click="() => this.setPage(item, 1)"><i class="fa fa-chevron-right"/></button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.TodoCard" owl="1">
+        <div class="o_axi_todo" t-att-class="item.data.layout === 'kanban' ? 'o_axi_todo_board' : 'o_axi_todo_list'">
+            <div class="o_axi_todo_add">
+                <input type="text" class="form-control form-control-sm o_axi_todo_input" placeholder="Add a task and press Enter" t-on-keydown="(ev) => this.todoInput(ev, item)"/>
+            </div>
+            <t t-if="item.data.layout === 'kanban'">
+                <div class="o_axi_todo_columns">
+                    <t t-foreach="this.todoColumns(item)" t-as="column" t-key="column.key">
+                        <div class="o_axi_todo_column" t-att-data-status="column.key" t-on-dragover="(ev) => this.onTaskDragOver(ev)" t-on-drop="(ev) => this.onTaskDrop(ev, item, column.key, null)">
+                            <div class="o_axi_todo_column_head"><t t-out="column.label"/> <span class="o_axi_muted" t-out="column.tasks.length"/></div>
+                            <t t-foreach="column.tasks" t-as="task" t-key="task.id">
+                                <t t-call="axs_insight_dashboard.TodoTask"/>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="o_axi_todo_items" t-on-dragover="(ev) => this.onTaskDragOver(ev)" t-on-drop="(ev) => this.onTaskDrop(ev, item, false, null)">
+                    <t t-foreach="item.data.tasks or []" t-as="task" t-key="task.id">
+                        <t t-call="axs_insight_dashboard.TodoTask"/>
+                    </t>
+                    <div t-if="!(item.data.tasks or []).length" class="text-muted small p-2">No tasks yet.</div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="axs_insight_dashboard.TodoTask" owl="1">
+        <div class="o_axi_task" t-att-data-task-id="task.id" t-att-class="{ 'o_axi_task_done': task.status === 'done' or task.status === 'cancel', 'o_axi_task_overdue': task.overdue }"
+             draggable="true" t-on-dragstart="(ev) => this.onTaskDragStart(ev, task)" t-on-dragover="(ev) => this.onTaskDragOver(ev)"
+             t-on-drop="(ev) => this.onTaskDrop(ev, item, item.data.layout === 'kanban' ? task.status : false, task)">
+            <input type="checkbox" class="form-check-input o_axi_task_check" t-att-checked="task.status === 'done'" t-on-change="() => this.toggleTask(item, task)" aria-label="Done"/>
+            <div class="o_axi_task_main" t-on-click="() => this.editTask(item, task)">
+                <div class="o_axi_task_name"><i t-if="task.visibility === 'personal'" class="fa fa-lock me-1" title="Only me"/><t t-out="task.name"/></div>
+                <div class="o_axi_task_meta">
+                    <span t-if="task.deadline" class="o_axi_task_deadline"><i class="fa fa-clock-o me-1"/><t t-out="task.deadline"/></span>
+                    <t t-foreach="task.users" t-as="u" t-key="u.id">
+                        <span class="o_axi_task_user" t-out="u.name"/>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
