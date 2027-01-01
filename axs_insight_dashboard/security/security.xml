@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_axi_user" model="res.groups">
+        <field name="name">Insight Dashboard: User</field>
+        <field name="comment">Opens the dashboards shared with them and creates their own dashboards.</field>
+    </record>
+    <record id="group_axi_manager" model="res.groups">
+        <field name="name">Insight Dashboard: Manager</field>
+        <field name="comment">Manages every dashboard, SQL and API data sources, and the AI settings.</field>
+        <field name="implied_ids" eval="[(4, ref('group_axi_user'))]"/>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_axi_user'))]"/>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_axi_manager'))]"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="rule_dashboard_read" model="ir.rule">
+            <field name="name">Dashboard: shared with the user</field>
+            <field name="model_id" ref="model_axi_dashboard"/>
+            <field name="domain_force">['|', '|', '|', '|', ('user_id', '=', user.id), ('visibility', '=', 'all'), '&amp;', ('visibility', '=', 'groups'), ('viewer_group_ids', 'in', user.all_group_ids.ids), ('editor_group_ids', 'in', user.all_group_ids.ids), ('editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_dashboard_edit" model="ir.rule">
+            <field name="name">Dashboard: changed by its editors</field>
+            <field name="model_id" ref="model_axi_dashboard"/>
+            <field name="domain_force">['|', '|', ('user_id', '=', user.id), ('editor_group_ids', 'in', user.all_group_ids.ids), ('editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_dashboard_manager" model="ir.rule">
+            <field name="name">Dashboard: managers</field>
+            <field name="model_id" ref="model_axi_dashboard"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_read" model="ir.rule">
+            <field name="name">Item: shared with the user</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="domain_force">['|', '|', '|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.visibility', '=', 'all'), '&amp;', ('dashboard_id.visibility', '=', 'groups'), ('dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_item_edit" model="ir.rule">
+            <field name="name">Item: changed by its editors</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="domain_force">['|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_manager" model="ir.rule">
+            <field name="name">Item: managers</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_filter_read" model="ir.rule">
+            <field name="name">Filter: shared with the user</field>
+            <field name="model_id" ref="model_axi_filter"/>
+            <field name="domain_force">['|', '|', '|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.visibility', '=', 'all'), '&amp;', ('dashboard_id.visibility', '=', 'groups'), ('dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_filter_edit" model="ir.rule">
+            <field name="name">Filter: changed by its editors</field>
+            <field name="model_id" ref="model_axi_filter"/>
+            <field name="domain_force">['|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_filter_manager" model="ir.rule">
+            <field name="name">Filter: managers</field>
+            <field name="model_id" ref="model_axi_filter"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_drill_read" model="ir.rule">
+            <field name="name">Drill-down level: shared with the user</field>
+            <field name="model_id" ref="model_axi_item_drill"/>
+            <field name="domain_force">['|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&amp;', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_item_drill_edit" model="ir.rule">
+            <field name="name">Drill-down level: changed by its editors</field>
+            <field name="model_id" ref="model_axi_item_drill"/>
+            <field name="domain_force">['|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_drill_manager" model="ir.rule">
+            <field name="name">Drill-down level: managers</field>
+            <field name="model_id" ref="model_axi_item_drill"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_column_read" model="ir.rule">
+            <field name="name">List column: shared with the user</field>
+            <field name="model_id" ref="model_axi_item_column"/>
+            <field name="domain_force">['|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&amp;', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_item_column_edit" model="ir.rule">
+            <field name="name">List column: changed by its editors</field>
+            <field name="model_id" ref="model_axi_item_column"/>
+            <field name="domain_force">['|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_column_manager" model="ir.rule">
+            <field name="name">List column: managers</field>
+            <field name="model_id" ref="model_axi_item_column"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_todo_user" model="ir.rule">
+            <field name="name">Task: on dashboards of the user, public or own</field>
+            <field name="model_id" ref="model_axi_todo"/>
+            <field name="domain_force">['&amp;', '|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&amp;', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id]), '|', '|', ('visibility', '=', 'public'), ('create_uid', '=', user.id), ('user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_todo_manager" model="ir.rule">
+            <field name="name">Task: managers</field>
+            <field name="model_id" ref="model_axi_todo"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_summary_user" model="ir.rule">
+            <field name="name">AI summary: own</field>
+            <field name="model_id" ref="model_axi_ai_summary"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_summary_manager" model="ir.rule">
+            <field name="name">AI summary: managers</field>
+            <field name="model_id" ref="model_axi_ai_summary"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_state_user" model="ir.rule">
+            <field name="name">Remembered filters: own</field>
+            <field name="model_id" ref="model_axi_user_state"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_template_read" model="ir.rule">
+            <field name="name">Template: everyone reads</field>
+            <field name="model_id" ref="model_axi_template"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_template_edit" model="ir.rule">
+            <field name="name">Template: own templates</field>
+            <field name="model_id" ref="model_axi_template"/>
+            <field name="domain_force">[('create_uid', '=', user.id), ('builtin', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_user'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_template_manager" model="ir.rule">
+            <field name="name">Template: managers</field>
+            <field name="model_id" ref="model_axi_template"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_axi_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_dashboard_company" model="ir.rule">
+            <field name="name">Dashboard: companies</field>
+            <field name="model_id" ref="model_axi_dashboard"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        <record id="rule_item_company" model="ir.rule">
+            <field name="name">Item: companies</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

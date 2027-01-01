@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_axi_landscape" model="report.paperformat">
+        <field name="name">Insight Dashboard (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_dashboard" model="ir.actions.report">
+        <field name="name">Dashboard</field>
+        <field name="model">axi.dashboard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">axs_insight_dashboard.report_dashboard</field>
+        <field name="report_file">axs_insight_dashboard.report_dashboard</field>
+        <field name="paperformat_id" ref="paperformat_axi_landscape"/>
+    </record>
+
+    <record id="action_report_ai_summary" model="ir.actions.report">
+        <field name="name">AI Summary</field>
+        <field name="model">axi.ai.summary</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">axs_insight_dashboard.report_ai_summary</field>
+        <field name="report_file">axs_insight_dashboard.report_ai_summary</field>
+        <field name="binding_model_id" ref="model_axi_ai_summary"/>
+    </record>
+
+    <template id="report_dashboard">
+        <t t-call="web.html_container">
+            <div class="page" style="font-family: Arial, Helvetica, sans-serif;">
+                <h2 style="margin: 0 0 4px;" t-out="title"/>
+                <p style="color: #6b7280; margin: 0 0 12px; font-size: 12px;">Printed <t t-out="printed"/></p>
+                <table style="width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed;">
+                    <tr style="height: 0;"><t t-foreach="range(12)" t-as="col"><td style="width: 8.33%; padding: 0; height: 0;"/></t></tr>
+                    <t t-set="row_width" t-value="0"/>
+                    <t t-set="rows" t-value="[]"/>
+                    <t t-set="current" t-value="[]"/>
+                    <t t-foreach="cards or []" t-as="card">
+                        <t t-set="w" t-value="int(card.get('width') or 12)"/>
+                        <t t-if="row_width + w &gt; 12">
+                            <t t-set="rows" t-value="rows + [current]"/>
+                            <t t-set="current" t-value="[]"/>
+                            <t t-set="row_width" t-value="0"/>
+                        </t>
+                        <t t-set="current" t-value="current + [card]"/>
+                        <t t-set="row_width" t-value="row_width + w"/>
+                    </t>
+                    <t t-set="rows" t-value="rows + [current] if current else rows"/>
+                    <t t-foreach="rows" t-as="row">
+                        <tr>
+                            <t t-foreach="row" t-as="card">
+                                <td t-att-colspan="card.get('width')" style="vertical-align: top; page-break-inside: avoid;">
+                                    <img t-att-src="card.get('image')" style="width: 100%;"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_ai_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 t-out="o.dashboard_id.name"/>
+                        <p class="text-muted">
+                            <t t-out="dict(o._fields['level'].selection).get(o.level)"/>,
+                            <t t-out="o.period or ''"/>,
+                            <t t-out="o.create_date" t-options="{'widget': 'datetime'}"/>
+                        </p>
+                        <div t-out="o.body"/>
+                        <p class="text-muted small mt-4">Written by an AI from the figures of the dashboard. Check important figures before acting on them.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

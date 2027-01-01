@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_axi_dashboard_client" model="ir.actions.client">
+        <field name="name">Dashboards</field>
+        <field name="tag">axi_dashboard</field>
+    </record>
+
+    <function model="axi.template" name="_sync_builtin"/>
+
+    <data noupdate="1">
+        <record id="ir_cron_axi_alerts" model="ir.cron">
+            <field name="name">Insight Dashboard: check goal alerts</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_alerts()</field>
+            <field name="interval_number">30</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="mail_template_goal_alert" model="mail.template">
+            <field name="name">Insight Dashboard: goal alert</field>
+            <field name="model_id" ref="model_axi_item"/>
+            <field name="subject">{{ object.name }}: {{ ctx.get('axi_value') }}</field>
+            <field name="email_from">{{ (object.dashboard_id.user_id.email_formatted or user.email_formatted) }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1f2937;">
+    <p>Hello,</p>
+    <p>
+        <b t-out="object.name or ''"/> on the dashboard <b t-out="object.dashboard_id.name or ''"/>
+        is now <b t-out="ctx.get('axi_value') or ''"/>.
+    </p>
+    <p>
+        The alert is set to notify you when it
+        <t t-if="object.alert_operator == 'below'">falls below</t><t t-else="">rises above</t>
+        <b t-out="ctx.get('axi_threshold') or ''"/>.
+    </p>
+    <p style="color: #6b7280;">You receive this message once until the value is back to normal.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_todo_assigned" model="mail.template">
+            <field name="name">Insight Dashboard: task assigned</field>
+            <field name="model_id" ref="model_axi_todo"/>
+            <field name="subject">Task assigned to you: {{ object.name }}</field>
+            <field name="email_from">{{ user.email_formatted }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #1f2937;">
+    <p>Hello,</p>
+    <p><t t-out="user.name or ''"/> assigned you a task on the dashboard <b t-out="object.dashboard_id.name or ''"/>:</p>
+    <p style="font-size: 16px;"><b t-out="object.name or ''"/></p>
+    <p t-if="object.deadline">Deadline: <t t-out="object.deadline"/></p>
+    <p t-if="object.description" t-out="object.description"/>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>
