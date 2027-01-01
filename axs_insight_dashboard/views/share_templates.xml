@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="share_page" name="Insight Dashboard: shared page">
+        <t t-set="title" t-value="dashboard.name"/>
+        <t t-set="head">
+            <meta name="robots" content="noindex, nofollow"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <t t-call-assets="axs_insight_dashboard.assets_share" t-js="false"/>
+            <t t-call-assets="axs_insight_dashboard.assets_share" t-css="false"/>
+        </t>
+        <t t-call="web.layout">
+            <div id="axi_share" class="axi_share" t-att-data-token="token" t-att-data-embed="'1' if embed else '0'"
+                 t-att-data-config="config">
+                <div class="axi_share_loading">Loading...</div>
+            </div>
+        </t>
+    </template>
+</odoo>

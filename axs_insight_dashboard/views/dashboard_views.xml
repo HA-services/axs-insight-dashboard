@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_axi_dashboard_form" model="ir.ui.view">
+        <field name="name">axi.dashboard.form</field>
+        <field name="model">axi.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Dashboard">
+                <header>
+                    <button name="action_open" type="object" string="Open Dashboard" class="btn-primary" invisible="not id"/>
+                    <button name="action_copy" type="object" string="Duplicate" invisible="not id"/>
+                    <button name="action_export_json" type="object" string="Export JSON" invisible="not id"/>
+                    <button name="action_export_zip" type="object" string="Export with Files" invisible="not id"/>
+                    <button name="%(action_axi_save_template_wizard)d" type="action" string="Save as Template" invisible="not id"
+                            context="{'default_dashboard_id': id, 'default_name': name}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="can_edit" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales Overview"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id" options="{'no_create': True}"/>
+                            <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                            <field name="is_favorite" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_preset"/>
+                            <field name="date_start" invisible="date_preset != 'custom'"/>
+                            <field name="date_end" invisible="date_preset != 'custom'"/>
+                            <field name="refresh_interval"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What this dashboard is for"/>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="item_ids" context="{'default_dashboard_id': id}">
+                                <tree>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="type"/>
+                                    <field name="source"/>
+                                    <field name="model_id"/>
+                                    <field name="width"/>
+                                    <field name="height"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Filters" name="filters">
+                            <div class="text-muted mb-2">Filters appear at the top of the dashboard. A filter applies to the items of its model and, when allowed, to items of other models with a field of the same name.</div>
+                            <field name="filter_ids" context="{'default_dashboard_id': id}">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="model_id" options="{'no_create': True}"/>
+                                    <field name="field_id" options="{'no_create': True}"/>
+                                    <field name="name"/>
+                                    <field name="multiple"/>
+                                    <field name="apply_all"/>
+                                    <field name="default_value" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Appearance" name="appearance">
+                            <group>
+                                <group string="Theme">
+                                    <field name="theme"/>
+                                    <field name="background_color" widget="color" invisible="theme != 'custom'"/>
+                                    <field name="card_color" widget="color" invisible="theme != 'custom'"/>
+                                    <field name="text_color" widget="color" invisible="theme != 'custom'"/>
+                                </group>
+                                <group string="Colors and Numbers">
+                                    <field name="palette"/>
+                                    <field name="palette_colors"/>
+                                    <div colspan="2">
+                                        <button name="action_palette_from_logo" type="object" string="Colors from Company Logo" class="btn-link p-0" invisible="not id"/>
+                                    </div>
+                                    <field name="number_format"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Access" name="access">
+                            <group>
+                                <group>
+                                    <field name="visibility"/>
+                                    <field name="viewer_group_ids" widget="many2many_tags" invisible="visibility != 'groups'" options="{'no_create': True}"/>
+                                </group>
+                                <group>
+                                    <field name="editor_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                    <field name="editor_group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">Viewers only see the records their own access rights allow. Editors change the layout, items and filters.</div>
+                        </page>
+                        <page string="Menu" name="menu">
+                            <group>
+                                <group>
+                                    <field name="show_in_menu"/>
+                                    <field name="menu_parent_id" invisible="not show_in_menu" options="{'no_create': True}"/>
+                                    <field name="menu_sequence" invisible="not show_in_menu"/>
+                                    <field name="menu_icon" widget="image" class="oe_avatar" invisible="not show_in_menu or menu_parent_id"/>
+                                </group>
+                                <group>
+                                    <field name="menu_id" invisible="not menu_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Sharing" name="sharing">
+                            <group>
+                                <group>
+                                    <field name="share_active"/>
+                                    <field name="share_user_id" invisible="not share_active" options="{'no_create': True}"/>
+                                    <field name="share_expiry" invisible="not share_active"/>
+                                </group>
+                                <group invisible="not share_active">
+                                    <field name="share_url" widget="CopyClipboardChar"/>
+                                    <field name="embed_code" widget="CopyClipboardText"/>
+                                    <button name="action_share_regenerate" type="object" string="New Link" class="btn-link" colspan="2"
+                                            confirm="The current link and embedded pages will stop working. Continue?"/>
+                                </group>
+                            </group>
+                            <div class="text-muted" invisible="not share_active">
+                                Anyone with the link sees the dashboard with the data of the chosen user, with the default filters. To-do lists and Odoo views are not shown, and records cannot be opened. Save the dashboard to see the link.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_axi_dashboard_list" model="ir.ui.view">
+        <field name="name">axi.dashboard.list</field>
+        <field name="model">axi.dashboard</field>
+        <field name="arch" type="xml">
+            <tree string="Dashboards">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="visibility"/>
+                <field name="item_count" string="Items"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="share_active" string="Public Link" optional="show"/>
+                <button name="action_open" type="object" string="Open" icon="fa-external-link" class="btn-link"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_axi_dashboard_search" model="ir.ui.view">
+        <field name="name">axi.dashboard.search</field>
+        <field name="model">axi.dashboard</field>
+        <field name="arch" type="xml">
+            <search string="Dashboards">
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="mine" string="My Dashboards" domain="[('user_id', '=', uid)]"/>
+                <filter name="favorites" string="Favorites" domain="[('favorite_user_ids', 'in', [uid])]"/>
+                <filter name="shared" string="Public Link" domain="[('share_active', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_visibility" string="Visibility" context="{'group_by': 'visibility'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_axi_dashboard" model="ir.actions.act_window">
+        <field name="name">Manage Dashboards</field>
+        <field name="res_model">axi.dashboard</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first dashboard</p>
+            <p>Start from a template, build one from a description or add items one by one.</p>
+        </field>
+    </record>
+
+    <!-- templates -->
+    <record id="view_axi_template_list" model="ir.ui.view">
+        <field name="name">axi.template.list</field>
+        <field name="model">axi.template</field>
+        <field name="arch" type="xml">
+            <tree string="Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="required_models"/>
+                <field name="available"/>
+                <field name="builtin"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_axi_template_form" model="ir.ui.view">
+        <field name="name">axi.template.form</field>
+        <field name="model">axi.template</field>
+        <field name="arch" type="xml">
+            <form string="Template">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="description"/>
+                        <field name="required_models"/>
+                        <field name="available"/>
+                        <field name="builtin"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_template" model="ir.actions.act_window">
+        <field name="name">Templates</field>
+        <field name="res_model">axi.template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- AI summaries -->
+    <record id="view_axi_summary_list" model="ir.ui.view">
+        <field name="name">axi.ai.summary.list</field>
+        <field name="model">axi.ai.summary</field>
+        <field name="arch" type="xml">
+            <tree string="AI Summaries" create="false">
+                <field name="create_date" string="Date"/>
+                <field name="dashboard_id"/>
+                <field name="level"/>
+                <field name="language"/>
+                <field name="period"/>
+                <field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_axi_summary_form" model="ir.ui.view">
+        <field name="name">axi.ai.summary.form</field>
+        <field name="model">axi.ai.summary</field>
+        <field name="arch" type="xml">
+            <form string="AI Summary" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="dashboard_id" readonly="1"/>
+                            <field name="period" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="level" readonly="1"/>
+                            <field name="language" readonly="1"/>
+                            <field name="create_date" string="Date"/>
+                        </group>
+                    </group>
+                    <field name="body" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_summary" model="ir.actions.act_window">
+        <field name="name">AI Summaries</field>
+        <field name="res_model">axi.ai.summary</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
