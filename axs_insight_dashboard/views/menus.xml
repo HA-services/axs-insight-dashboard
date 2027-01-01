@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_axi_root" name="Insight Dashboard" sequence="60"
+              web_icon="axs_insight_dashboard,static/description/icon.png"
+              groups="group_axi_user"/>
+    <menuitem id="menu_axi_dashboards" name="Dashboards" parent="menu_axi_root" sequence="1"
+              action="action_axi_dashboard_client"/>
+    <menuitem id="menu_axi_create" name="Create" parent="menu_axi_root" sequence="5"/>
+    <menuitem id="menu_axi_build" name="Build a Dashboard" parent="menu_axi_create" sequence="1"
+              action="action_axi_quick_build"/>
+    <menuitem id="menu_axi_from_template" name="New from Template" parent="menu_axi_create" sequence="2"
+              action="action_axi_template_wizard"/>
+    <menuitem id="menu_axi_import" name="Import" parent="menu_axi_create" sequence="3"
+              action="action_axi_import_wizard"/>
+    <menuitem id="menu_axi_config" name="Configuration" parent="menu_axi_root" sequence="10"/>
+    <menuitem id="menu_axi_manage" name="All Dashboards" parent="menu_axi_config" sequence="1"
+              action="action_axi_dashboard"/>
+    <menuitem id="menu_axi_templates" name="Templates" parent="menu_axi_config" sequence="2"
+              action="action_axi_template"/>
+    <menuitem id="menu_axi_summaries" name="AI Summaries" parent="menu_axi_config" sequence="3"
+              action="action_axi_summary"/>
+    <menuitem id="menu_axi_settings" name="Settings" parent="menu_axi_config" sequence="9"
+              action="action_axi_settings" groups="base.group_system"/>
+</odoo>

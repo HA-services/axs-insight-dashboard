@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_axi_build_wizard_form" model="ir.ui.view">
+        <field name="name">axi.build.wizard.form</field>
+        <field name="model">axi.build.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Build a Dashboard">
+                <field name="ai_ready" invisible="1"/>
+                <field name="mode" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="ai_ready">
+                    No AI provider is set up. Quick Build creates a dashboard from the data you choose. To describe dashboards in your own words, set up a provider in Settings.
+                </div>
+                <group>
+                    <group>
+                        <field name="use_ai" invisible="not ai_ready"/>
+                        <field name="name" invisible="mode != 'dashboard'"/>
+                        <field name="dashboard_id" invisible="mode != 'items'" required="mode == 'items'" options="{'no_create': True}"/>
+                        <field name="size" invisible="mode != 'dashboard'"/>
+                        <field name="item_count" invisible="mode != 'items'"/>
+                        <field name="types"/>
+                    </group>
+                    <group>
+                        <field name="model_ids" widget="many2many_tags" options="{'no_create': True}" required="not use_ai"/>
+                        <div colspan="2">
+                            <button name="action_suggest_models" type="object" string="Suggest Data from the Description" class="btn-link p-0" invisible="not prompt"/>
+                        </div>
+                    </group>
+                </group>
+                <field name="prompt" placeholder="e.g. Monthly revenue, top 10 customers, quotations waiting for an answer and sales by salesperson, compared with last year" required="use_ai"/>
+                <div invisible="not use_ai">
+                    <button name="action_improve" type="object" string="Improve the Description" class="btn-link p-0" invisible="not prompt"/>
+                </div>
+                <footer>
+                    <button name="action_generate" type="object" string="Build" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_quick_build" model="ir.actions.act_window">
+        <field name="name">Build a Dashboard</field>
+        <field name="res_model">axi.build.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_axi_template_wizard_form" model="ir.ui.view">
+        <field name="name">axi.template.wizard.form</field>
+        <field name="model">axi.template.wizard</field>
+        <field name="arch" type="xml">
+            <form string="New from Template">
+                <group>
+                    <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="description" readonly="1"/>
+                    <field name="name"/>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="Create" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_template_wizard" model="ir.actions.act_window">
+        <field name="name">New from Template</field>
+        <field name="res_model">axi.template.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_axi_import_wizard_form" model="ir.ui.view">
+        <field name="name">axi.import.wizard.form</field>
+        <field name="model">axi.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import a Dashboard">
+                <field name="dashboard_id" invisible="1"/>
+                <group invisible="dashboard_id">
+                    <field name="file" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="name"/>
+                </group>
+                <div invisible="not dashboard_id">
+                    <p>The dashboard was imported with these remarks:</p>
+                    <field name="warnings"/>
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" invisible="dashboard_id"/>
+                    <button name="action_open_dashboard" type="object" string="Open the Dashboard" class="btn-primary" invisible="not dashboard_id"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import a Dashboard</field>
+        <field name="res_model">axi.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_axi_copy_wizard_form" model="ir.ui.view">
+        <field name="name">axi.copy.wizard.form</field>
+        <field name="model">axi.copy.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Copy or Move">
+                <group>
+                    <field name="item_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="dashboard_id" options="{'no_create': True}" domain="[('can_edit', '=', True)]"/>
+                    <field name="move"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_copy_wizard" model="ir.actions.act_window">
+        <field name="name">Copy or Move</field>
+        <field name="res_model">axi.copy.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_axi_save_template_wizard_form" model="ir.ui.view">
+        <field name="name">axi.save.template.wizard.form</field>
+        <field name="model">axi.save.template.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Save as Template">
+                <group>
+                    <field name="dashboard_id" invisible="1"/>
+                    <field name="name"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_axi_save_template_wizard" model="ir.actions.act_window">
+        <field name="name">Save as Template</field>
+        <field name="res_model">axi.save.template.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
