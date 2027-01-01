@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_axi_user" model="res.groups">
+        <field name="name">Insight Dashboard: User</field>
+        <field name="comment">Opens the dashboards shared with them and creates their own dashboards.</field>
+    </record>
+    <record id="group_axi_manager" model="res.groups">
+        <field name="name">Insight Dashboard: Manager</field>
+        <field name="comment">Manages every dashboard, SQL and API data sources, and the AI settings.</field>
+        <field name="implied_ids" eval="[(4, ref('group_axi_user'))]"/>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_axi_user'))]"/>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_axi_manager'))]"/>
+    </record>
+
+    <data noupdate="1">
+    </data>
+</odoo>

@@ -1,0 +1,277 @@
+// Shared by the back end and the public page.
+.o_axi_dashboard, .axi_share {
+    --axi-bg: #f4f6fa;
+    --axi-card: #ffffff;
+    --axi-text: #1f2937;
+    --axi-muted: #6b7280;
+    --axi-border: #e5e7eb;
+    --axi-accent: var(--axi-c0, #2563eb);
+    --axi-good: #15803d;
+    --axi-bad: #b91c1c;
+    --axi-row: 110px;
+    --axi-gap: 14px;
+    background: var(--axi-bg);
+    color: var(--axi-text);
+}
+.o_axi_theme_dark, .axi_share.o_axi_theme_dark {
+    --axi-bg: #0f172a;
+    --axi-card: #1e293b;
+    --axi-text: #e2e8f0;
+    --axi-muted: #94a3b8;
+    --axi-border: #334155;
+    --axi-good: #4ade80;
+    --axi-bad: #f87171;
+}
+.o_axi_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: var(--axi-row);
+    grid-auto-flow: row dense;
+    gap: var(--axi-gap);
+}
+.o_axi_card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--axi-card);
+    border: 1px solid var(--axi-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+.o_axi_card_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px 4px;
+    min-height: 40px;
+}
+.o_axi_card_title {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.o_axi_card_body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 14px 12px;
+    overflow: hidden;
+}
+.o_axi_chart svg {
+    display: block;
+}
+.o_axi_value_card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 12px 14px;
+    gap: 2px;
+}
+.o_axi_value_head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.o_axi_value_title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--axi-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.o_axi_value_icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: var(--axi-accent);
+    font-size: 15px;
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0.14;
+    }
+    img {
+        max-width: 24px;
+        max-height: 24px;
+    }
+}
+.o_axi_value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.o_axi_compare {
+    font-size: 12px;
+    color: var(--axi-muted);
+    &.o_axi_good {
+        color: var(--axi-good);
+    }
+    &.o_axi_bad {
+        color: var(--axi-bad);
+    }
+}
+.o_axi_muted {
+    color: var(--axi-muted);
+}
+.o_axi_progress {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--axi-border);
+    margin-top: 6px;
+    overflow: visible;
+    .o_axi_progress_bar {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--axi-accent);
+    }
+    &.o_axi_bullet {
+        height: 12px;
+        border-radius: 2px;
+        .o_axi_progress_bar {
+            border-radius: 2px;
+            height: 6px;
+            margin-top: 3px;
+        }
+        .o_axi_bullet_mark {
+            position: absolute;
+            right: 0;
+            top: -3px;
+            width: 3px;
+            height: 18px;
+            background: var(--axi-text);
+        }
+    }
+}
+.o_axi_target {
+    font-size: 12px;
+    color: var(--axi-muted);
+}
+.o_axi_kpi_visual {
+    display: flex;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.o_axi_type_kpi .o_axi_value_card .o_axi_value {
+    text-align: left;
+}
+// tile styles
+.o_axi_tile_accent {
+    border-left: 4px solid var(--axi-accent);
+}
+.o_axi_tile_filled {
+    background: var(--axi-accent);
+    border-color: transparent;
+    .o_axi_value_title, .o_axi_compare, .o_axi_compare.o_axi_good, .o_axi_compare.o_axi_bad, .o_axi_muted, .o_axi_value {
+        color: #fff;
+    }
+    .o_axi_value_icon {
+        color: #fff;
+        &::before {
+            opacity: 0.2;
+        }
+    }
+}
+.o_axi_tile_gradient {
+    background: var(--axi-accent);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.35));
+    border-color: transparent;
+    .o_axi_value_title, .o_axi_compare, .o_axi_compare.o_axi_good, .o_axi_compare.o_axi_bad, .o_axi_muted, .o_axi_value {
+        color: #fff;
+    }
+    .o_axi_value_icon {
+        color: #fff;
+        &::before {
+            opacity: 0.25;
+        }
+    }
+}
+.o_axi_tile_icon_top {
+    .o_axi_value_card {
+        align-items: center;
+        text-align: center;
+        justify-content: center;
+    }
+    .o_axi_value_head {
+        flex-direction: column;
+    }
+    .o_axi_value_icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+}
+.o_axi_tile_minimal {
+    box-shadow: none;
+    background: transparent;
+    border-style: dashed;
+    .o_axi_value_icon {
+        display: none;
+    }
+}
+.o_axi_table_wrap {
+    overflow: auto;
+    max-height: 100%;
+}
+.o_axi_table {
+    margin: 0;
+    color: var(--axi-text);
+    --bs-table-color: var(--axi-text);
+    --bs-table-bg: transparent;
+    font-size: 13px;
+    th {
+        position: sticky;
+        top: 0;
+        background: var(--axi-card);
+        color: var(--axi-muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--axi-border);
+    }
+    td {
+        border-color: var(--axi-border);
+    }
+}
+.o_axi_item_error {
+    color: var(--axi-bad);
+    font-size: 13px;
+    padding: 8px 0;
+}
+.o_axi_text {
+    overflow: auto;
+    height: 100%;
+    font-size: 14px;
+}
+.o_axi_iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 6px;
+}
+@media (max-width: 767.98px) {
+    .o_axi_grid > .o_axi_card {
+        grid-column: span 12 !important;
+    }
+}

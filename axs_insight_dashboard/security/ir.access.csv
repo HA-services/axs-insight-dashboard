@@ -1,0 +1,34 @@
+id,name,model_id,group_id/id,operation,domain
+access_axi_dashboard_user_0,axi.dashboard user,axi.dashboard,group_axi_user,r,"['|', '|', '|', '|', ('user_id', '=', user.id), ('visibility', '=', 'all'), '&', ('visibility', '=', 'groups'), ('viewer_group_ids', 'in', user.all_group_ids.ids), ('editor_group_ids', 'in', user.all_group_ids.ids), ('editor_user_ids', 'in', [user.id])]"
+access_axi_dashboard_user_1,axi.dashboard user,axi.dashboard,group_axi_user,cud,"['|', '|', ('user_id', '=', user.id), ('editor_group_ids', 'in', user.all_group_ids.ids), ('editor_user_ids', 'in', [user.id])]"
+access_axi_dashboard_manager_0,axi.dashboard manager,axi.dashboard,group_axi_manager,crud,
+access_axi_item_user_0,axi.item user,axi.item,group_axi_user,r,"['|', '|', '|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.visibility', '=', 'all'), '&', ('dashboard_id.visibility', '=', 'groups'), ('dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_item_user_1,axi.item user,axi.item,group_axi_user,cud,"['|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_item_manager_0,axi.item manager,axi.item,group_axi_manager,crud,
+access_axi_filter_user_0,axi.filter user,axi.filter,group_axi_user,r,"['|', '|', '|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.visibility', '=', 'all'), '&', ('dashboard_id.visibility', '=', 'groups'), ('dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_filter_user_1,axi.filter user,axi.filter,group_axi_user,cud,"['|', '|', ('dashboard_id.user_id', '=', user.id), ('dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_filter_manager_0,axi.filter manager,axi.filter,group_axi_manager,crud,
+access_axi_drill_user_0,axi.item.drill user,axi.item.drill,group_axi_user,r,"['|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_drill_user_1,axi.item.drill user,axi.item.drill,group_axi_user,cud,"['|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_drill_manager_0,axi.item.drill manager,axi.item.drill,group_axi_manager,crud,
+access_axi_column_user_0,axi.item.column user,axi.item.column,group_axi_user,r,"['|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_column_user_1,axi.item.column user,axi.item.column,group_axi_user,cud,"['|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id])]"
+access_axi_column_manager_0,axi.item.column manager,axi.item.column,group_axi_manager,crud,
+access_axi_todo_user_0,axi.todo user,axi.todo,group_axi_user,crud,"['&', '|', '|', '|', '|', ('item_id.dashboard_id.user_id', '=', user.id), ('item_id.dashboard_id.visibility', '=', 'all'), '&', ('item_id.dashboard_id.visibility', '=', 'groups'), ('item_id.dashboard_id.viewer_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_group_ids', 'in', user.all_group_ids.ids), ('item_id.dashboard_id.editor_user_ids', 'in', [user.id]), '|', '|', ('visibility', '=', 'public'), ('create_uid', '=', user.id), ('user_ids', 'in', [user.id])]"
+access_axi_todo_manager_0,axi.todo manager,axi.todo,group_axi_manager,crud,
+access_axi_summary_user_0,axi.ai.summary user,axi.ai.summary,group_axi_user,crud,"[('user_id', '=', user.id)]"
+access_axi_summary_manager_0,axi.ai.summary manager,axi.ai.summary,group_axi_manager,crud,
+access_axi_state_user_0,axi.user.state user,axi.user.state,group_axi_user,crud,"[('user_id', '=', user.id)]"
+access_axi_state_manager,axi.user.state manager,axi.user.state,group_axi_manager,crud,
+access_axi_template_user_0,axi.template user,axi.template,group_axi_user,r,
+access_axi_template_user_1,axi.template user,axi.template,group_axi_user,cud,"[('create_uid', '=', user.id), ('builtin', '=', False)]"
+access_axi_template_manager_0,axi.template manager,axi.template,group_axi_manager,crud,
+access_axi_build_user,axi.build.wizard user,axi.build.wizard,group_axi_user,crud,
+access_axi_template_wizard_user,axi.template.wizard user,axi.template.wizard,group_axi_user,crud,
+access_axi_import_user,axi.import.wizard user,axi.import.wizard,group_axi_user,crud,
+access_axi_copy_user,axi.copy.wizard user,axi.copy.wizard,group_axi_user,crud,
+access_axi_save_template_user,axi.save.template.wizard user,axi.save.template.wizard,group_axi_user,crud,
+access_axi_ir_model_fields_user,ir.model.fields dashboard user,ir.model.fields,group_axi_user,r,
+access_axi_ir_model_user,ir.model dashboard user,ir.model,group_axi_user,r,
+rule_dashboard_company,Dashboard: companies,axi.dashboard,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_item_company,Item: companies,axi.item,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

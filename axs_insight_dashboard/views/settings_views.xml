@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_axi" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.axi</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Insight Dashboard" name="axs_insight_dashboard" data-string="Insight Dashboard"
+                     logo="/axs_insight_dashboard/static/description/icon.png">
+                    <block title="AI Assistant" name="axi_ai">
+                        <setting string="AI Provider" help="Used to build dashboards from a description and to summarize dashboards. Nothing is sent to a provider until someone uses these features.">
+                            <field name="axi_ai_provider"/>
+                            <div class="content-group mt-2" invisible="not axi_ai_provider">
+                                <div class="row mt-1">
+                                    <label for="axi_ai_api_key" class="col-lg-4 o_light_label"/>
+                                    <field name="axi_ai_api_key" password="True" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="axi_ai_model" class="col-lg-4 o_light_label"/>
+                                    <field name="axi_ai_model" class="col-lg-8" placeholder="Default model"/>
+                                </div>
+                                <div class="row mt-1">
+                                    <label for="axi_ai_base_url" class="col-lg-4 o_light_label"/>
+                                    <field name="axi_ai_base_url" class="col-lg-8"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Summary Language" help="Default language of AI summaries.">
+                            <field name="axi_ai_language"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_axi_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'axs_insight_dashboard', 'bin_size': False}</field>
+    </record>
+</odoo>

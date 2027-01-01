@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="axs_insight_dashboard.ItemPreview">
+        <div class="o_axi_preview" t-att-data-signature="this.signature">
+            <div class="o_axi_preview_head">
+                <span>Preview</span>
+                <i t-if="this.state.loading" class="oi o_axi_spin ms-2" data-icon="progress_activity"/>
+            </div>
+            <div class="o_axi_preview_body">
+                <t t-if="this.kind === 'error'">
+                    <div class="text-danger small"><i class="oi me-1" data-icon="warning"/><t t-out="this.state.payload.error"/></div>
+                </t>
+                <t t-elif="this.kind === 'value'">
+                    <div class="o_axi_preview_value" t-out="this.value"/>
+                    
+                </t>
+                <t t-elif="this.kind === 'chart'">
+                    <div class="o_axi_preview_chart" t-out="this.svg"/>
+                </t>
+                <t t-elif="this.kind === 'list'">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><t t-foreach="this.state.payload.data.columns or []" t-as="col" t-key="col_index"><th t-out="col.label"/></t></tr></thead>
+                        <tbody>
+                            <t t-foreach="(this.state.payload.data.rows or []).slice(0, 5)" t-as="row" t-key="row_index">
+                                <tr><t t-foreach="row.cells" t-as="c" t-key="c_index"><td t-out="this.cell(c)"/></t></tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-elif="this.kind === 'other'">
+                    <div class="text-muted small">This item is shown on the dashboard.</div>
+                </t>
+                <t t-else="">
+                    <div class="text-muted small">Choose the data to see a preview.</div>
+                </t>
+                <div t-if="this.state.error" class="text-muted small" t-out="this.state.error"/>
+            </div>
+        </div>
+    </t>
+</templates>
